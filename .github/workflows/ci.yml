@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: pip install -e '.[dev]'
+      - name: Run tests
+        run: pytest -v
+      - name: CLI smoke run
+        run: |
+          cricket-lab --db ci.db generate --matches 200 --seed 7
+          cricket-lab --db ci.db load-cricsheet data/sample_cricsheet --bowling-types data/sample_cricsheet/bowling_types.csv
+          cricket-lab --db ci.db phases
+          cricket-lab --db ci.db matchups --top 5
+          cricket-lab --db ci.db winprob
+          cricket-lab --db ci.db report --out out/report.html
+      - name: Upload report
+        if: matrix.python-version == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: out/report.html

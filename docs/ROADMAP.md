@@ -8,5 +8,5 @@
 - [x] Batter-vs-bowler-type matchups
 - [x] Logistic-regression win-probability model by over, with a match-level hold-out
 - [x] HTML report with charts and a CLI
-- [ ] GitHub Actions CI
+- [x] GitHub Actions CI
 - [ ] README with quick start, sample output, layout and "Why I built it"
