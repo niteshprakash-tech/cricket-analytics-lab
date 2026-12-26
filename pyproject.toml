@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cricket-analytics-lab"
+version = "0.1.0"
+description = "Ball-by-ball T20 data model in SQL, phase and matchup analysis, and a simple win-probability model"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Nitesh Prakash" }]
+dependencies = ["numpy>=1.23", "matplotlib>=3.6"]
+
+[project.scripts]
+cricket-lab = "cricket_lab.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cricket_lab = ["*.sql"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
