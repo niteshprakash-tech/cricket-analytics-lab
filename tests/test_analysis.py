@@ -24,9 +24,7 @@ def test_phase_bowling_credits_only_bowler_wickets(tiny_conn):
     assert rows[("powerplay", "pace")]["wickets"] == 1
     assert rows[("death", "spin")]["wickets"] == 0          # the run out
     assert rows[("death", "spin")]["balls_per_wicket"] is None
-
-
-def test_batter_vs_group(tiny_conn):
+    # the same rule in the matchup view: A1's bowled dismissal is an out against pace
     (row,) = batter_vs_group(tiny_conn, "A1")
     assert (row["bowling_group"], row["balls"], row["runs"], row["outs"]) == ("pace", 4, 5, 1)
 
