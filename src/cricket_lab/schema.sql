@@ -85,3 +85,53 @@ SELECT d.*,
 FROM deliveries d
 JOIN innings i ON i.innings_id = d.innings_id
 JOIN players p ON p.player_name = d.bowler;
+
+-- Phase analysis: one row per phase across all loaded innings.
+--   strike_rate = batter runs per 100 balls faced
+--   economy     = runs charged to bowlers per 6 legal balls
+DROP VIEW IF EXISTS v_phase_summary;
+CREATE VIEW v_phase_summary AS
+SELECT phase,
+       CASE phase WHEN 'powerplay' THEN 1 WHEN 'middle' THEN 2 ELSE 3 END       AS phase_order,
+       SUM(legal_ball)                                                          AS balls,
+       SUM(total_runs)                                                          AS runs,
+       SUM(is_wicket)                                                           AS wickets,
+       ROUND(6.0 * SUM(total_runs) / SUM(legal_ball), 2)                        AS run_rate,
+       ROUND(100.0 * SUM(runs_batter) / SUM(batter_ball), 1)                    AS strike_rate,
+       ROUND(6.0 * SUM(bowler_runs) / SUM(legal_ball), 2)                       AS economy,
+       ROUND(100.0 * SUM(CASE WHEN legal_ball = 1 AND total_runs = 0 THEN 1 ELSE 0 END)
+             / SUM(legal_ball), 1)                                              AS dot_pct,
+       ROUND(100.0 * SUM(CASE WHEN runs_batter IN (4, 6) THEN 1 ELSE 0 END)
+             / SUM(batter_ball), 1)                                             AS boundary_pct
+FROM v_deliveries
+GROUP BY phase;
+
+-- Bowling by phase and bowling group (pace / spin).
+DROP VIEW IF EXISTS v_phase_bowling;
+CREATE VIEW v_phase_bowling AS
+SELECT phase,
+       CASE phase WHEN 'powerplay' THEN 1 WHEN 'middle' THEN 2 ELSE 3 END       AS phase_order,
+       bowling_group,
+       SUM(legal_ball)                                                          AS balls,
+       SUM(bowler_runs)                                                         AS runs,
+       SUM(bowler_wicket)                                                       AS wickets,
+       ROUND(6.0 * SUM(bowler_runs) / SUM(legal_ball), 2)                       AS economy,
+       CASE WHEN SUM(bowler_wicket) > 0
+            THEN ROUND(1.0 * SUM(legal_ball) / SUM(bowler_wicket), 1) END        AS balls_per_wicket
+FROM v_deliveries
+GROUP BY phase, bowling_group;
+
+-- Batter against each bowling group. Only dismissals credited to the bowler count as outs.
+DROP VIEW IF EXISTS v_matchups;
+CREATE VIEW v_matchups AS
+SELECT batter,
+       batting_team,
+       bowling_group,
+       SUM(batter_ball)                                                         AS balls,
+       SUM(runs_batter)                                                         AS runs,
+       SUM(CASE WHEN bowler_wicket = 1 AND player_out = batter THEN 1 ELSE 0 END) AS outs,
+       ROUND(100.0 * SUM(runs_batter) / NULLIF(SUM(batter_ball), 0), 1)         AS strike_rate,
+       ROUND(100.0 * SUM(CASE WHEN batter_ball = 1 AND runs_batter = 0 THEN 1 ELSE 0 END)
+             / NULLIF(SUM(batter_ball), 0), 1)                                  AS dot_pct
+FROM v_deliveries
+GROUP BY batter, batting_team, bowling_group;

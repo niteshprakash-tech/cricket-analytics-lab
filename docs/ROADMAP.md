@@ -4,8 +4,8 @@
 - [x] SQLite data model: matches, innings, players, deliveries, plus a derived deliveries view
 - [x] Synthetic ball-by-ball generator (seeded, invented teams and players)
 - [x] Cricsheet CSV loader with a small sample file
-- [ ] Phase analysis (powerplay/middle/death strike rate, economy, dot and boundary %)
-- [ ] Batter-vs-bowler-type matchups
+- [x] Phase analysis (powerplay/middle/death strike rate, economy, dot and boundary %)
+- [x] Batter-vs-bowler-type matchups
 - [ ] Logistic-regression win-probability model by over, with a match-level hold-out
 - [ ] HTML report with charts and a CLI
 - [ ] GitHub Actions CI
