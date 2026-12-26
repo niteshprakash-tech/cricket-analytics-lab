@@ -135,3 +135,36 @@ SELECT batter,
              / NULLIF(SUM(batter_ball), 0), 1)                                  AS dot_pct
 FROM v_deliveries
 GROUP BY batter, batting_team, bowling_group;
+
+-- Chase state at the start of the innings and at the end of every completed over of a
+-- second innings, with the result. Feeds the win-probability model. Ties are left out.
+DROP VIEW IF EXISTS v_chase_states;
+CREATE VIEW v_chase_states AS
+WITH per_over AS (
+    SELECT innings_id, over_no,
+           SUM(total_runs) AS r, SUM(is_wicket) AS w, SUM(legal_ball) AS lb
+    FROM v_deliveries
+    WHERE innings_no = 2
+    GROUP BY innings_id, over_no
+),
+cum AS (
+    SELECT innings_id, over_no + 1 AS overs_done,
+           SUM(r)  OVER (PARTITION BY innings_id ORDER BY over_no) AS runs,
+           SUM(w)  OVER (PARTITION BY innings_id ORDER BY over_no) AS wickets,
+           SUM(lb) OVER (PARTITION BY innings_id ORDER BY over_no) AS balls
+    FROM per_over
+    UNION ALL
+    SELECT innings_id, 0, 0, 0, 0 FROM innings WHERE innings_no = 2
+)
+SELECT i.match_id,
+       c.overs_done,
+       i.target - c.runs                         AS runs_needed,
+       120 - c.balls                             AS balls_left,
+       10 - c.wickets                            AS wickets_left,
+       CASE WHEN m.winner = i.batting_team THEN 1 ELSE 0 END AS chase_won
+FROM cum c
+JOIN innings i ON i.innings_id = c.innings_id
+JOIN matches m ON m.match_id = i.match_id
+WHERE m.winner IS NOT NULL
+  AND c.balls = 6 * c.overs_done           -- only completed overs
+  AND c.runs < i.target AND c.wickets < 10 AND c.balls < 120;

@@ -6,7 +6,7 @@
 - [x] Cricsheet CSV loader with a small sample file
 - [x] Phase analysis (powerplay/middle/death strike rate, economy, dot and boundary %)
 - [x] Batter-vs-bowler-type matchups
-- [ ] Logistic-regression win-probability model by over, with a match-level hold-out
+- [x] Logistic-regression win-probability model by over, with a match-level hold-out
 - [ ] HTML report with charts and a CLI
 - [ ] GitHub Actions CI
 - [ ] README with quick start, sample output, layout and "Why I built it"
