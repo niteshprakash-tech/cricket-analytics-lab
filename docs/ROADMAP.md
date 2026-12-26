@@ -2,7 +2,7 @@
 
 - [x] Project skeleton, licence, README, roadmap
 - [x] SQLite data model: matches, innings, players, deliveries, plus a derived deliveries view
-- [ ] Synthetic ball-by-ball generator (seeded, invented teams and players)
+- [x] Synthetic ball-by-ball generator (seeded, invented teams and players)
 - [ ] Cricsheet CSV loader with a small sample file
 - [ ] Phase analysis (powerplay/middle/death strike rate, economy, dot and boundary %)
 - [ ] Batter-vs-bowler-type matchups
